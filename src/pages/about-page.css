@@ -1,0 +1,46 @@
+/* About Page Styles */
+
+.about-page {
+  background: var(--color-white);
+  min-height: 100vh;
+}
+
+.dark .about-page {
+  background: var(--color-gray-900);
+}
+
+.about-page h2,
+.about-page h3 {
+  margin-top: var(--space-2xl);
+  margin-bottom: var(--space-md);
+  color: var(--color-gray-900);
+}
+
+.dark .about-page h2,
+.dark .about-page h3 {
+  color: var(--color-gray-100);
+}
+
+.about-page p {
+  color: var(--color-gray-700);
+  margin-bottom: var(--space-md);
+  line-height: 1.7;
+}
+
+.dark .about-page p {
+  color: var(--color-gray-300);
+}
+
+.about-page ul {
+  list-style: none;
+  padding: 0;
+}
+
+.about-page li {
+  margin-bottom: var(--space-sm);
+  color: var(--color-gray-700);
+}
+
+.dark .about-page li {
+  color: var(--color-gray-300);
+}

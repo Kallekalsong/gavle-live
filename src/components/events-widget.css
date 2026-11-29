@@ -1,0 +1,212 @@
+/* Events Widget */
+
+.events-widget {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+/* Empty State */
+.empty-state {
+  text-align: center;
+  padding: var(--space-2xl);
+  color: var(--color-gray-500);
+}
+
+.empty-state p {
+  margin: var(--space-sm) 0;
+}
+
+.visit-link {
+  display: inline-block;
+  margin-top: var(--space-md);
+  color: var(--color-primary);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.dark .visit-link {
+  color: var(--color-accent);
+}
+
+/* Event Card */
+.event-card {
+  background: var(--color-white);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  transition: all var(--transition-fast);
+}
+
+.dark .event-card {
+  background: var(--color-gray-800);
+}
+
+.event-card:hover {
+  box-shadow: var(--shadow-md);
+}
+
+.event-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-lg);
+  cursor: pointer;
+  user-select: none;
+  position: relative;
+}
+
+.dark .event-header {
+  color: var(--color-gray-200);
+}
+
+.event-info {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  flex: 1;
+}
+
+/* Category Badge */
+.category-badge {
+  font-size: 0.7rem;
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-full);
+  text-transform: uppercase;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.event-title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin: 0;
+  color: var(--color-gray-800);
+}
+
+.dark .event-title {
+  color: var(--color-gray-200);
+}
+
+/* Event Meta */
+.event-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  min-width: 150px;
+}
+
+.event-date {
+  text-align: right;
+  font-size: 0.875rem;
+}
+
+.date-separator {
+  color: var(--color-gray-400);
+}
+
+.expand-toggle {
+  background: none;
+  border: none;
+  color: var(--color-gray-400);
+  cursor: pointer;
+  padding: var(--space-sm);
+  font-size: 0.875rem;
+  transition: color var(--transition-fast);
+}
+
+.expand-toggle:hover {
+  color: var(--color-primary);
+}
+
+.dark .expand-toggle:hover,
+.dark .expand-toggle.expanded {
+  color: var(--color-gray-200);
+}
+
+/* Event Details */
+.event-details {
+  padding: 0 var(--space-lg) var(--space-md);
+  border-top: 1px solid var(--color-gray-200);
+}
+
+.dark .event-details {
+  border-color: var(--color-gray-700);
+}
+
+.event-description {
+  color: var(--color-gray-600);
+  line-height: 1.6;
+  margin: 0 0 var(--space-md);
+}
+
+.dark .event-description {
+  color: var(--color-gray-400);
+}
+
+.event-location {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  font-size: 0.9rem;
+  margin-bottom: var(--space-md);
+  color: var(--color-primary);
+}
+
+.dark .event-location {
+  color: var(--color-accent);
+}
+
+.event-cta {
+  display: inline-block;
+  padding: var(--space-sm) var(--space-md);
+  background: var(--color-primary-light, rgba(30, 58, 95, 0.1));
+  color: var(--color-primary);
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+  font-size: 0.875rem;
+  transition: background var(--transition-fast);
+}
+
+.dark .event-cta {
+  background: rgba(156, 140, 214, 0.2);
+  color: var(--color-accent);
+}
+
+.event-cta:hover {
+  background: var(--color-primary), #9c8cd6);
+  text-decoration-color: var(--color-accent);
+}
+
+.toggle-button {
+  margin-top: var(--space-sm);
+  width: 100%;
+  padding: var(--space-md);
+  background: none;
+  border: 2px solid var(--color-gray-200);
+  color: var(--color-primary);
+  border-radius: var(--radius-full);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.dark .toggle-button {
+  color: var(--color-gray-300);
+  border-color: var(--color-gray-700);
+}
+
+.toggle-button:hover {
+  border-color: var(--color-primary);
+}
+
+.dark .toggle-button:hover {
+  border-color: var(--color-accent);
+  background: rgba(156, 140, 214, 0.1);
+}
+
+/* Animation for expanded state */
+.event-card.expanded {
+  box-shadow: 0 -4px 8px rgba(0, 0, 0, 0.05);
+}

@@ -1,0 +1,181 @@
+/* Dashboard Section */
+
+.dashboard-section {
+  padding: var(--space-3xl) 0;
+  background: var(--color-white);
+}
+
+.dark .dashboard-section {
+  background: var(--color-gray-800);
+}
+
+.container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 var(--space-lg);
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--space-xl);
+  flex-wrap: wrap;
+  gap: var(--space-md);
+}
+
+.section-title {
+  font-size: clamp(1.5rem, 4vw, 2rem);
+  font-weight: 700;
+  color: var(--color-gray-800);
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.dark .section-title {
+  color: var(--color-gray-200);
+}
+
+.section-actions a.view-all-link {
+  color: var(--color-primary);
+  text-decoration: none;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-full);
+  transition: all var(--transition-fast);
+}
+
+.dark .section-actions a.view-all-link {
+  color: var(--color-accent);
+}
+
+.section-actions a.view-all-link:hover {
+  background: var(--color-primary-light, rgba(30, 58, 95, 0.1));
+}
+
+/* Dashboard Cards */
+.dashboard-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  margin-bottom: var(--space-xl);
+  background: var(--color-gray-50);
+  border: 1px solid var(--color-gray-200);
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--transition-base), box-shadow var(--transition-fast);
+}
+
+.dashboard-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lg);
+}
+
+.dark .dashboard-card {
+  background: var(--color-gray-800);
+  border-color: var(--color-gray-700);
+}
+
+.card-header {
+  padding: var(--space-lg) var(--space-xl);
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  border-bottom: 1px solid var(--color-gray-200);
+}
+
+.dark .card-header {
+  border-color: var(--color-gray-700);
+}
+
+.card-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--color-primary);
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.card-title > :first-child {
+  opacity: 0.8;
+}
+
+/* Count Badge */
+.count-badge {
+  background: var(--color-primary-light, rgba(30, 58, 95, 0.1));
+  color: var(--color-primary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-full);
+}
+
+.dark .count-badge {
+  background: rgba(156, 140, 214, 0.2);
+  color: var(--color-accent);
+}
+
+/* Status badges */
+.status-alert {
+  background: var(--color-error-light, rgba(192, 57, 43, 0.1));
+  color: var(--color-error);
+}
+
+.status-info {
+  background: var(--color-info-light, rgba(52, 152, 219, 0.1));
+  color: var(--color-info);
+}
+
+/* Card Content */
+.card-content {
+  padding: var(--space-xl);
+}
+
+/* Weather Specific */
+.weather-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--color-primary) 0%, var(--color-accent) 100%);
+}
+
+/* Events Specific */
+.events-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--color-secondary) 0%, var(--color-primary) 100%);
+}
+
+/* Traffic Specific */
+.traffic-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--color-warning) 0%, var(--color-primary) 100%);
+}
+
+/* News Specific */
+.news-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--color-info) 0%, var(--color-primary) 100%);
+}

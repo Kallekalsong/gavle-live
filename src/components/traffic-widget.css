@@ -1,0 +1,134 @@
+/* Traffic Widget */
+
+.traffic-widget {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+/* Normal Traffic State */
+.normal-traffic,
+.traffic-item {
+  padding: var(--space-lg);
+  border-radius: var(--radius-lg);
+  background: var(--color-gray-50);
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  border-left: 4px solid transparent;
+  transition: all var(--transition-fast);
+}
+
+.normal-traffic {
+  justify-content: center;
+  text-align: center;
+  background: linear-gradient(135deg, var(--color-gray-50) 0%, var(--color-gray-100) 100%);
+}
+
+.dark .normal-traffic,
+.dark .traffic-item {
+  background: var(--color-gray-800);
+}
+
+.dark .normal-traffic {
+  background: linear-gradient(135deg, var(--color-gray-800) 0%, var(--color-gray-700) 100%);
+}
+
+/* Status Colors */
+.traffic-item.status-alert {
+  border-left-color: var(--color-error);
+}
+
+.traffic-item.status-info {
+  border-left-color: var(--color-info);
+}
+
+.traffic-item.status-normal {
+  border-left-color: var(--color-success);
+}
+
+/* Traffic Item Content */
+.traffic-icon {
+  font-size: 1.5rem;
+}
+
+.traffic-content {
+  flex: 1;
+}
+
+.traffic-title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin: 0 0 var(--space-xs) 0;
+  color: var(--color-gray-800);
+}
+
+.dark .traffic-title {
+  color: var(--color-gray-200);
+}
+
+.traffic-location {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  font-size: 0.875rem;
+  color: var(--color-primary);
+  margin-bottom: var(--space-xs);
+}
+
+.dark .traffic-location {
+  color: var(--color-accent);
+}
+
+.traffic-description {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--color-gray-600);
+  line-height: 1.5;
+}
+
+.dark .traffic-description {
+  color: var(--color-gray-400);
+}
+
+.traffic-time {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  font-size: 0.8rem;
+  padding-top: var(--space-sm);
+  border-top: 1px dashed var(--color-gray-300);
+}
+
+.dark .traffic-time {
+  color: var(--color-gray-500);
+  border-color: var(--color-gray-600);
+}
+
+/* Footer and Links */
+.traffic-footer {
+  padding: var(--space-md) var(--space-lg);
+  display: flex;
+  justify-content: center;
+  gap: var(--space-sm);
+  background: var(--color-gray-100);
+  border-radius: var(--radius-lg);
+  font-size: 0.8rem;
+}
+
+.dark .traffic-footer {
+  background: var(--color-gray-700);
+}
+
+.traffic-links a {
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+.dark .traffic-links a {
+  color: var(--color-accent);
+}
+
+.traffic-links a:hover {
+  text-decoration: underline;
+}
