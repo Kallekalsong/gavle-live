@@ -1,51 +1,52 @@
-export default function WeatherWidget({ weatherData }: any) {
-  const isDarkMode = !!window.matchMedia('(prefers-color-scheme: dark)').matches;
+import { Link } from 'react-router-dom';
+import { Droplets, Wind, ArrowRight, RefreshCw } from 'lucide-react';
+import { WeatherIcon } from './WeatherIcon';
+import { LoadingState, ErrorState } from './ui/states';
+import { formatNumber, formatTime, windDirectionLabel } from '@/lib/format';
+import type { WeatherBundle } from '@/types';
 
-  if (!weatherData?.current) return null;
+export interface WeatherWidgetProps {
+  bundle?: WeatherBundle | null;
+  loading?: boolean;
+  error?: string | null;
+  onRetry?: () => void;
+}
 
-  const getConditionIcon = (condition: string) => {
-    if (condition.includes('clear') || condition.includes('sunny')) return '☀️';
-    if (condition.includes('cloud')) return '⛅';
-    if (condition.includes('rain') || condition.includes('drizzle')) return '🌧️';
-    if (condition.includes('snow')) return '❄️';
-    return '⛅';
-  };
+export default function WeatherWidget({ bundle, loading, error, onRetry }: WeatherWidgetProps) {
+  if (loading) return <LoadingState message="Hämtar väder från SMHI…" rows={1} />;
+  if (error) return <ErrorState title="Väderdata kunde inte hämtas" message={error} onRetry={onRetry} />;
+  if (!bundle) return <ErrorState title="Ingen väderdata" message="SMHI returnerade ingen data just nu." onRetry={onRetry} />;
+
+  const { now } = bundle;
+  const temp = now.temperature ?? now.observedTemperature;
 
   return (
-    <div style={{ display: 'grid', gap: '24px' }}>
-      <div style={{ 
-        display: 'flex',
-        alignItems: 'center',
-        gap: '64px',
-        padding: '32px',
-        background: 'linear-gradient(135deg, #1e3a5f 0%, #5d76b8 100%)',
-        color: '#fff',
-        borderRadius: '16px'
-      }}>
-        <div style={{ flex: 2 }}>
-          <span style={{ fontSize: '5rem', fontWeight: 800 }}>{weatherData.current.temperature.toFixed(1)}°</span>
-          <span style={{ display: 'block', fontSize: '14px', textTransform: 'uppercase', opacity: 0.8 }}>Celsius</span>
+    <article className="card weather-widget" aria-label="Väder i Gävle">
+      <div className="weather-main">
+        <div className="weather-temp">
+          <span className="temp-value">{temp != null ? formatNumber(temp, 1) : '–'}°</span>
+          <span className="temp-unit">Celsius</span>
         </div>
-
-        <div style={{ flex: 1, textAlign: 'center' }}>
-          <span aria-hidden="true">{getConditionIcon(weatherData.current.condition)}</span>
-          <p style={{ margin: '8px 0 0', opacity: 0.9 }}>{weatherData.current.condition}</p>
-        </div>
-
-        <div style={{ flex: 1, textAlign: 'right' }}>
-          <p>Vindhastighet: {weatherData.current.windSpeed.toFixed(1)} m/s</p>
-          <p>Fuktighet: {weatherData.current.humidity}%</p>
-        </div>
-
-        <div style={{ flex: 1, textAlign: 'left' }}>
-          <span role="img" aria-label="Sverige">🇸🇪</span>
-          <span>Gävle, Sverige</span>
+        <div className="weather-condition">
+          <WeatherIcon symbolCode={now.symbolCode} size={44} />
+          <p className="condition-label">{now.condition}</p>
+          {now.observedTemperature != null && (
+            <p className="observed-note">Mätt: {formatNumber(now.observedTemperature, 1)}° ({now.stationName})</p>
+          )}
         </div>
       </div>
 
-      <footer style={{ padding: '16px 32px', background: isDarkMode ? '#2d343f' : '#f1f5f9', borderRadius: '12px', textAlign: 'center' }}>
-        <a href="https://www.smhi.se/vader/sveriges-vaderkart/" target="_blank" rel="noopener noreferrer" style={{ color: '#60a5fa' }}>SMHI Väder</a>
-      </footer>
-    </div>
+      <ul className="weather-stats">
+        <li><Wind size={18} aria-hidden="true" /> <span>Vind {formatNumber(now.windSpeed, 1)} m/s{now.windDirection != null ? ` ${windDirectionLabel(now.windDirection)}` : ''}</span></li>
+        <li><Droplets size={18} aria-hidden="true" /> <span>Nederbörd {formatNumber(now.precipitation ?? 0, 1)} mm{now.precipitationProbability != null ? ` · ${formatNumber(now.precipitationProbability)}%` : ''}</span></li>
+        <li><span className="stat-emoji" aria-hidden="true">💧</span> <span>Fuktighet {now.humidity != null ? formatNumber(now.humidity) + '%' : '–'}</span></li>
+      </ul>
+
+      <div className="weather-footer">
+        <span className="updated-note"><RefreshCw size={13} aria-hidden="true" /> Uppdaterad {formatTime(now.time)}{now.referenceTime ? ` · prognos ${formatTime(now.referenceTime)}` : ''}</span>
+        <Link to="/weather" className="widget-link">Fullständig prognos <ArrowRight size={15} aria-hidden="true" /></Link>
+      </div>
+      <p className="source-note">Källa: <a href={now.sourceUrl} target="_blank" rel="noopener noreferrer">{now.source}</a></p>
+    </article>
   );
 }

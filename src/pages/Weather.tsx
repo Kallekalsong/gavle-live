@@ -1,55 +1,107 @@
-import WeatherWidget from '../components/WeatherWidget';
+import { Link } from 'react-router-dom';
+import { ArrowLeft, Droplets, Wind, Gauge, Thermometer, CloudRain, MapPin } from 'lucide-react';
+import WeatherWidget from '@/components/WeatherWidget';
+import { WeatherIcon } from '@/components/WeatherIcon';
+import { LoadingState, ErrorState } from '@/components/ui/states';
+import { useWeather } from '@/lib/queries';
+import { formatNumber, formatTime, formatDate, weekdayName, windDirectionLabel, windDirectionLong } from '@/lib/format';
 
 export default function WeatherPage() {
-  const isDarkMode = !!window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const { data, isLoading, isError, error, refetch, isFetching } = useWeather();
 
   return (
-    <div className="weather-page" style={{ background: isDarkMode ? '#1a1d20' : '#fafbfc', minHeight: '100vh' }}>
-      <nav aria-label="Navigering tillbaka">
-        <a href="/" onClick={(e) => { e.preventDefault(); window.location.href = '/'; }} style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '16px 24px', background: 'none', border: 'none', color: '#1e3a5f', fontWeight: '500', cursor: 'pointer' }}>
-          <span style={{ fontSize: '18px' }}>⬅️</span> Tillbaka
-        </a>
-      </nav>
+    <div className="page weather-page">
+      <div className="container">
+        <nav aria-label="Brödsmula"><Link to="/" className="back-link"><ArrowLeft size={16} aria-hidden="true" /> Till startsidan</Link></nav>
 
-      <div style={{ maxWidth: 1400, margin: '0 auto', padding: '0 32px' }}>
-        <header style={{ padding: '32px 0', borderBottom: `1px solid ${isDarkMode ? '#3f4751' : 'var(--color-gray-200)'}`, textAlign: 'center' }}>
-          <h1 style={{ fontSize: '32px', fontWeight: 700, margin: 0 }}>Väderinformation</h1>
-          <p style={{ color: isDarkMode ? '#94a3b8' : '#6c7a8b', marginTop: '8px' }}>Gävle, Sverige</p>
+        <header className="page-header">
+          <h1>Väderinformation</h1>
+          <p><MapPin size={16} aria-hidden="true" style={{ display: 'inline', verticalAlign: '-2px' }} /> Gävle, Sverige · Officiell väderdata från SMHI Open Data</p>
         </header>
 
-        <article style={{ maxWidth: 900, margin: '32px auto', padding: '32px 0' }}>
-          <WeatherWidget weatherData={null} />
-          
-          <section aria-labelledby="details-heading" style={{ maxWidth: 900, margin: '32px auto 0' }}>
-            <h2 id="details-heading" style={{ fontSize: '24px', marginBottom: '24px', color: isDarkMode ? '#e2e8f0' : '#1e293b' }}>Väderspecificationer</h2>
+        {isLoading && <LoadingState message="Hämtar väder från SMHI…" rows={2} />}
+        {isError && <ErrorState title="Väderdata kunde inte hämtas" message={error instanceof Error ? error.message : 'Okänt fel'} onRetry={() => refetch()} />}
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px' }}>
-              <div style={{ padding: '24px', background: isDarkMode ? '#2d343f' : '#f8fafc', borderRadius: '12px', textAlign: 'center' }}>
-                <span aria-hidden="true" style={{ fontSize: '32px' }}>🌡️</span>
-                <span style={{ fontSize: '16px', fontWeight: 600, color: isDarkMode ? '#e2e8f0' : '#1e3a5f' }}>Temperatur: N/A°C</span>
+        {data && (
+          <div className="fade-in" aria-busy={isFetching}>
+            <WeatherWidget bundle={data} />
+
+            <section aria-labelledby="details-heading" className="weather-details">
+              <h2 id="details-heading" className="section-title">Väderspecifikationer</h2>
+              <div className="grid grid-auto">
+                <div className="card detail-tile">
+                  <Thermometer size={24} aria-hidden="true" className="tile-icon" />
+                  <span className="tile-label">Temperatur</span>
+                  <strong>{formatNumber(data.now.temperature, 1)}°C</strong>
+                  {data.now.observedTemperature != null && <span className="tile-sub">Mätt: {formatNumber(data.now.observedTemperature, 1)}°C</span>}
+                </div>
+                <div className="card detail-tile">
+                  <Wind size={24} aria-hidden="true" className="tile-icon" />
+                  <span className="tile-label">Vind</span>
+                  <strong>{formatNumber(data.now.windSpeed, 1)} m/s</strong>
+                  <span className="tile-sub">{windDirectionLabel(data.now.windDirection)} {windDirectionLong(data.now.windDirection)}{data.now.windGust != null ? ` · Byar ${formatNumber(data.now.windGust, 1)} m/s` : ''}</span>
+                </div>
+                <div className="card detail-tile">
+                  <CloudRain size={24} aria-hidden="true" className="tile-icon" />
+                  <span className="tile-label">Nederbörd</span>
+                  <strong>{formatNumber(data.now.precipitation ?? 0, 1)} mm</strong>
+                  {data.now.precipitationProbability != null && <span className="tile-sub">Sannolikhet {formatNumber(data.now.precipitationProbability)}%</span>}
+                </div>
+                <div className="card detail-tile">
+                  <Droplets size={24} aria-hidden="true" className="tile-icon" />
+                  <span className="tile-label">Fuktighet</span>
+                  <strong>{data.now.humidity != null ? formatNumber(data.now.humidity) + '%' : '–'}</strong>
+                </div>
+                <div className="card detail-tile">
+                  <Gauge size={24} aria-hidden="true" className="tile-icon" />
+                  <span className="tile-label">Lufttryck</span>
+                  <strong>{data.now.pressure != null ? formatNumber(data.now.pressure) + ' hPa' : '–'}</strong>
+                </div>
+                <div className="card detail-tile">
+                  <WeatherIcon symbolCode={data.now.symbolCode} size={24} />
+                  <span className="tile-label">Väder</span>
+                  <strong>{data.now.condition}</strong>
+                </div>
               </div>
+            </section>
 
-              <div style={{ padding: '24px', background: isDarkMode ? '#2d343f' : '#f8fafc', borderRadius: '12px', textAlign: 'center' }}>
-                <span aria-hidden="true" style={{ fontSize: '32px' }}>💨</span>
-                <span style={{ fontSize: '16px', fontWeight: 600, color: isDarkMode ? '#e2e8f0' : '#1e3a5f' }}>Vind: N/A m/s</span>
+            <section aria-labelledby="hourly-heading" className="weather-section">
+              <h2 id="hourly-heading" className="section-title">Timvis prognos</h2>
+              <div className="hourly-scroll">
+                <ul className="hourly-list">
+                  {data.hourly.slice(0, 24).map((h) => (
+                    <li key={h.time} className="hourly-item">
+                      <span className="hourly-time">{formatTime(h.time)}</span>
+                      <WeatherIcon symbolCode={h.symbolCode} size={22} />
+                      <span className="hourly-temp">{formatNumber(h.temperature, 0)}°</span>
+                      <span className="hourly-precip">{(h.precipitation ?? 0) > 0 ? `${formatNumber(h.precipitation, 1)} mm` : '–'}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
+            </section>
 
-              <div style={{ padding: '24px', background: isDarkMode ? '#2d343f' : '#f8fafc', borderRadius: '12px', textAlign: 'center' }}>
-                <span aria-hidden="true" style={{ fontSize: '32px' }}>☀️</span>
-                <span style={{ fontSize: '16px', fontWeight: 600, color: isDarkMode ? '#e2e8f0' : '#1e3a5f' }}>Fuktighet: N/A%</span>
-              </div>
-            </div>
+            <section aria-labelledby="daily-heading" className="weather-section">
+              <h2 id="daily-heading" className="section-title">Veckoprognos</h2>
+              <ul className="daily-list">
+                {data.daily.map((d) => (
+                  <li key={d.date} className="daily-item card">
+                    <div className="daily-day"><strong>{weekdayName(d.date)}</strong><span>{formatDate(d.date + 'T12:00:00', { day: 'numeric', month: 'short' })}</span></div>
+                    <WeatherIcon symbolCode={d.symbolCode} size={24} />
+                    <span className="daily-cond">{d.condition}</span>
+                    <span className="daily-temps">{formatNumber(d.minTemp, 0)}° / {formatNumber(d.maxTemp, 0)}°</span>
+                    {(d.precipitationSum ?? 0) > 0 && <span className="daily-precip">{formatNumber(d.precipitationSum, 1)} mm</span>}
+                  </li>
+                ))}
+              </ul>
+            </section>
 
-            <footer style={{ marginTop: '48px', padding: '24px 0', borderTop: `1px solid ${isDarkMode ? '#3f4751' : 'var(--color-gray-200)'}`, textAlign: 'center' }}>
-              <p style={{ margin: 0, color: isDarkMode ? '#94a3b8' : '#6c7a8b' }}>
-                Värdatabaser från{' '}
-                <a href="https://www.smhi.se/vader/sveriges-vaderkart/" target="_blank" rel="noopener noreferrer" style={{ color: '#60a5fa', textDecoration: 'underline' }}>
-                  SMHI Sveriges väderkart
-                </a>
-              </p>
-            </footer>
-          </section>
-        </article>
+            <p className="source-note" style={{ marginTop: 'var(--space-6)' }}>
+              Värdata från <a href={data.now.sourceUrl} target="_blank" rel="noopener noreferrer">SMHI</a> (Sveriges meteorologiska och hydrologiska institut). Prognosutfärdad {data.now.referenceTime ? formatDate(data.now.referenceTime) + ' ' + formatTime(data.now.referenceTime) : '–'}. Senast hämtad {formatTime(data.now.updatedAt)}. Mätdata från station {data.now.stationName}.
+              {' '}<a href="https://opendata.smhi.se/apidoc/" target="_blank" rel="noopener noreferrer">SMHI Open Data-API</a>.
+            </p>
+          </div>
+        )}
       </div>
     </div>
   );

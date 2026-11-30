@@ -1,0 +1,28 @@
+{
+  "generatedAt": "2026-11-30T16:42:17.106Z",
+  "hasApiKey": false,
+  "source": "Trafikverket",
+  "sourceUrl": "https://www.trafikverket.se",
+  "keyHelp": "Trafikverket kräver en kostnadsfri API-nyckel. Skapa konto på https://data.trafikverket.se/ , begär en API-nyckel, och sätt den som GitHub Secret \"TRAFIKVERKET_API_KEY\" (eller miljövariabel TRAFIKVERKET_API_KEY) i bygget. Utan nyckel visas inga trafikhändelser.",
+  "officialLinks": [
+    {
+      "name": "Trafikverket – trafikinformation",
+      "url": "https://www.trafikverket.se/trafikinformation/"
+    },
+    {
+      "name": "Trafikverket – öppna data",
+      "url": "https://data.trafikverket.se/"
+    },
+    {
+      "name": "Vägverket kamera",
+      "url": "https://www.trafikverket.se/trafikinformation/vag/kamera/"
+    },
+    {
+      "name": "X-Trafik reseplanerare",
+      "url": "https://www.x-trafik.se"
+    }
+  ],
+  "ok": false,
+  "error": "no-api-key",
+  "incidents": []
+}

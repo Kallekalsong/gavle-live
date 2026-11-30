@@ -1,39 +1,37 @@
-export default function EventsWidget({ events }: any) {
-  const isDarkMode = !!window.matchMedia('(prefers-color-scheme: dark)').matches;
+import { Link } from 'react-router-dom';
+import { CalendarDays, MapPin, ArrowRight, BadgeCheck } from 'lucide-react';
+import { EmptyState } from './ui/states';
+import { formatDateShort } from '@/lib/format';
+import type { LocalEvent } from '@/types';
 
-  if (events.length === 0) {
-    return <div style={{ textAlign: 'center', padding: '32px' }}>Ingen information om kommande event just nu.</div>;
+export default function EventsWidget({ events, limit = 4 }: { events: LocalEvent[]; limit?: number }) {
+  if (!events || events.length === 0) {
+    return <EmptyState title="Inga kommande event just nu" message="Kom tillbaka snart. Event hämtas från Gävle kommuns kalender." action={<Link className="btn btn-secondary btn-sm" to="/events">Till eventkalendern</Link>} />;
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-      {events.map((event: any) => (
-        <div key={event.id} style={{ 
-          background: isDarkMode ? '#2d343f' : '#fff',
-          borderRadius: '12px',
-          overflow: 'hidden',
-          boxShadow: '0 2px 8px rgba(0,0,0,0.05)'
-        }}>
-          <div style={{ padding: '24px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <div style={{ flex: 1 }}>
-                <span className="category-badge" style={{ 
-                  fontSize: '10px', 
-                  padding: '4px 8px', 
-                  borderRadius: '20px',
-                  background: event.category === 'festival' ? '#ef4444' : event.category?.toUpperCase() || '#6b7280'
-                }}>{event.category?.toUpperCase()}</span>
-                
-                <h4 style={{ fontSize: '18px', fontWeight: 600, margin: '8px 0 0' }}>{event.title}</h4>
+    <div className="events-widget">
+      <ul className="event-list">
+        {events.slice(0, limit).map((event) => (
+          <li key={event.id} className="event-item">
+            <a className="event-card" href={event.link ?? '#'} target={event.link ? '_blank' : undefined} rel="noopener noreferrer">
+              <div className="event-date">
+                <CalendarDays size={18} aria-hidden="true" />
+                <span>{event.date ? formatDateShort(event.date) : (event.dateText ? 'Se källa' : 'Datum okänt')}</span>
               </div>
-
-              <div style={{ textAlign: 'right' }}>
-                <span>{event.date.toLocaleDateString('sv-SE', { day: 'numeric', month: 'short' })}</span>
+              <div className="event-body">
+                <h4 className="event-title">{event.title}</h4>
+                {event.location && <p className="event-location"><MapPin size={14} aria-hidden="true" /> {event.location}</p>}
+                {event.dateText && <p className="event-time">{event.dateText}</p>}
               </div>
-            </div>
-          </div>
-        </div>
-      ))}
+              <span className="event-verified" title={event.verification === 'verified' ? 'Verifierad källa' : 'Manuellt kurerat'}>
+                <BadgeCheck size={15} aria-hidden="true" /> {event.verification === 'verified' ? 'Verifierat' : 'Kurerat'}
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <Link to="/events" className="widget-link">Alla event <ArrowRight size={15} aria-hidden="true" /></Link>
     </div>
   );
 }

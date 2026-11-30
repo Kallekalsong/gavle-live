@@ -1,55 +1,91 @@
+import { Link } from 'react-router-dom';
+import { Sun, CalendarDays, Car, Newspaper, ShieldCheck, RefreshCw } from 'lucide-react';
+
+const SOURCES = [
+  { icon: Sun, title: 'Väder – SMHI', text: 'Officiell väderdata från SMHI Open Data: aktuella observationer och prognos för Gävle. Kostnadsfri, ingen nyckel krävs.', link: 'https://opendata.smhi.se/apidoc/', linkLabel: 'SMHI Open Data' },
+  { icon: Newspaper, title: 'Nyheter – RSS', text: 'Lokala nyheter samlade från offentliga RSS-flöden hos Gefle Dagblad, Gävle kommun och P4 Gävleborg (Sveriges Radio). Källa och datum anges.', link: 'https://www.gd.se', linkLabel: 'Gefle Dagblad' },
+  { icon: CalendarDays, title: 'Event – Gävle kommun', text: 'Kommande event från Gävle kommuns officiella evenemangskalender. Verifierade event särskiljs från manuellt kurerat innehåll.', link: 'https://www.gavle.se/evenemang/', linkLabel: 'Gävle kommun Evenemang' },
+  { icon: Car, title: 'Trafik – Trafikverket', text: 'Trafikhändelser och störningar från Trafikverkets öppna data. Kräver en kostnadsfri API-nyckel. Vi visar aldrig påhittade incidenter.', link: 'https://data.trafikverket.se/', linkLabel: 'Trafikverket öppna data' },
+];
+
 export default function AboutPage() {
-  const isDarkMode = !!window.matchMedia('(prefers-color-scheme: dark)').matches;
-
   return (
-    <div className="about-page" style={{ background: isDarkMode ? '#1a1d20' : '#fafbfc', minHeight: '100vh' }}>
-      <div style={{ height: 300, overflow: 'hidden', borderRadius: '0 0 24px 24px' }}>
-        <div style={{ 
-          width: '100%', 
-          height: '100%', 
-          background: `linear-gradient(180deg, ${isDarkMode ? '#3f4751' : '#1e3a5f'} 0%, ${isDarkMode ? '#2d343f' : '#fafbfc'} 100%)`,
-          display: 'flex', alignItems: 'center', justifyContent: 'center'
-        }}>
-          <h1 style={{ fontSize: '3rem', fontWeight: 800, color: isDarkMode ? '#e2e8f0' : '#fff', textShadow: '0 4px 12px rgba(0,0,0,0.2)' }}>Om Gävle Live</h1>
+    <div className="page about-page">
+      <div className="container">
+        <header className="page-header">
+          <h1>Om Gävle Live</h1>
+          <p>En oberoende, professionell lokal informationsplattform för Gävle och regionen.</p>
+        </header>
+
+        <div className="about-layout">
+          <article className="prose">
+            <h2>Vad är Gävle Live?</h2>
+            <p>
+              Gävle Live samlar relevant lokal information på ett enkelt och användarvänligt sätt: aktuellt väder,
+              kommande evenemang, trafikläge och lokala nyheter. Målet är en snabb, tillgänglig och vänlig
+              översikt för både invånare och besökare i Gävle.
+            </p>
+
+            <h2>Vårt löfte om ärlighet</h2>
+            <p>
+              Vi <strong>presenterar aldrig påhittad information som live-data</strong>. All väderdata kommer från SMHI,
+              nyheter och event från offentliga källor, och trafikinformation från Trafikverket. När en källa är
+              otillgänglig visas ett tydligt meddelande istället för påhittat innehåll. Manuellt kurerat innehåll
+              märks ut som sådant.
+            </p>
+
+            <h2>Datakällor</h2>
+            <ul className="source-list">
+              <li><strong>SMHI Open Data</strong> – väderobservationer och prognos (kostnadsfri). <a href="https://opendata.smhi.se/apidoc/" target="_blank" rel="noopener noreferrer">Dokumentation</a></li>
+              <li><strong>Gefle Dagblad</strong> – nyhets-RSS. <a href="https://www.gd.se" target="_blank" rel="noopener noreferrer">gd.se</a></li>
+              <li><strong>Gävle kommun</strong> – nyhets-RSS och evenemangskalender. <a href="https://www.gavle.se" target="_blank" rel="noopener noreferrer">gavle.se</a></li>
+              <li><strong>P4 Gävleborg (Sveriges Radio)</strong> – nyhets-RSS. <a href="https://www.sverigesradio.se/nyheter/p4-gavleborg" target="_blank" rel="noopener noreferrer">sverigesradio.se</a></li>
+              <li><strong>Trafikverket</strong> – trafikhändelser via öppna data (kostnadsfri API-nyckel). <a href="https://data.trafikverket.se/" target="_blank" rel="noopener noreferrer">data.trafikverket.se</a></li>
+            </ul>
+
+            <h2>Teknik</h2>
+            <p>
+              Gävle Live är byggd med React, TypeScript och Vite, och publiceras som en statisk webbplats på
+              GitHub Pages. Data hämtas server-sidan i CI (GitHub Actions) där möjligt för cachelagring och för att
+              skydda eventuella API-nycklar, samt direkt i webbläsaren för väder från SMHI. Ingen inloggning,
+              ingen registrering, ingen spårning.
+            </p>
+
+            <h2>Tillgänglighet &amp; integritet</h2>
+            <p>
+              Sajten är responsiv, stödjer ljust och mörkt läge, synlig fokusmarkering och minskad rörelse vid behov.
+              Se <Link to="/privacy">integritetspolicyn</Link> för detaljer om datahantering.
+            </p>
+          </article>
+
+          <aside className="about-aside">
+            <div className="card">
+              <ShieldCheck size={22} aria-hidden="true" style={{ color: 'var(--color-accent-strong)' }} />
+              <h3>Verifierade källor</h3>
+              <p>Vi länkar alltid till originalet hos källan så att du kan kontrollera informationen själv.</p>
+            </div>
+            <div className="card">
+              <RefreshCw size={22} aria-hidden="true" style={{ color: 'var(--color-accent-strong)' }} />
+              <h3>Automatisk uppdatering</h3>
+              <p>Väder uppdateras kontinuerligt. Nyheter, event och trafik uppdateras automatiskt i bygget.</p>
+            </div>
+          </aside>
         </div>
+
+        <section className="section" aria-labelledby="sources-heading">
+          <h2 id="sources-heading" className="section-title">Vad vi erbjuder</h2>
+          <div className="grid grid-2">
+            {SOURCES.map(({ icon: Icon, title, text, link, linkLabel }) => (
+              <article key={title} className="card">
+                <Icon size={22} aria-hidden="true" style={{ color: 'var(--color-accent-strong)', marginBottom: 'var(--space-3)' }} />
+                <h3>{title}</h3>
+                <p style={{ color: 'var(--text-secondary)', fontSize: '0.95rem', margin: 'var(--space-2) 0 var(--space-3)' }}>{text}</p>
+                <a href={link} target="_blank" rel="noopener noreferrer">{linkLabel}</a>
+              </article>
+            ))}
+          </div>
+        </section>
       </div>
-
-      <article style={{ maxWidth: 800, margin: '0 auto', padding: '32px' }}>
-        <h2 style={{ marginTop: '32px', marginBottom: '16px', fontSize: '24px', color: isDarkMode ? '#e2e8f0' : '#1e293b' }}>Vad är Gävle Live?</h2>
-        <p style={{ color: isDarkMode ? '#94a3b8' : '#6c7a8b', lineHeight: 1.7, marginBottom: '24px' }}>
-          Gävle Live är en moderna informationsplattform för Gävle kommun och region. 
-          Vår mission är att samla all relevant information om vad som händer lokalt, 
-          väder, trafik och nyheter på ett enkelt och användarvänligt sätt.
-        </p>
-        
-        <h3 style={{ marginTop: '32px', marginBottom: '16px', fontSize: '20px' }}>Vår vision</h3>
-        <p style={{ color: isDarkMode ? '#94a3b8' : '#6c7a8b', lineHeight: 1.7, marginBottom: '24px' }}>
-          Att göra Gävle lättillgänglig för både invånare och besökare genom att 
-          erbjuda snabb tillgång till praktisk information, evenemang och lokala nyheter.
-        </p>
-
-        <h3 style={{ marginTop: '24px', marginBottom: '16px', fontSize: '20px' }}>Vad vi erbjuder</h3>
-        <ul style={{ paddingLeft: '24px', listStyle: 'none' }}>
-          {['Realtime väderinformation från SMHI', 'Trafikuppdateringar från Trafikverket', 'Kommande evenemang och festivaler', 'Lokala nyheter från betrodda källor'].map((item, i) => (
-            <li key={i} style={{ marginBottom: '12px', color: isDarkMode ? '#94a3b8' : '#6c7a8b' }}>{item}</li>
-          ))}
-        </ul>
-      </article>
-
-      <footer style={{ textAlign: 'center', padding: '48px 0' }}>
-        <h3 style={{ marginBottom: '16px' }}>Samverkan</h3>
-        <p style={{ color: isDarkMode ? '#64748b' : '#94a3b8' }}>Gävle Live drivs med stöd från lokala företag och organisationer i Gävle.</p>
-        
-        <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap', marginTop: '32px' }}>
-          <a href="https://www.gavle.se" target="_blank" rel="noopener noreferrer" style={{ fontSize: '20px' }}>🏛️ Gävle kommun</a>
-          <span aria-hidden="true" style={{ margin: '0 8px' }}>•</span>
-          <a href="https://www.smhi.se" target="_blank" rel="noopener noreferrer" style={{ fontSize: '20px' }}>☀️ SMHI</a>
-          <span aria-hidden="true" style={{ margin: '0 8px' }}>•</span>
-          <a href="https://www.trafikverket.se" target="_blank" rel="noopener noreferrer" style={{ fontSize: '20px' }}>🚗 Trafikverket</a>
-        </div>
-
-        <p style={{ marginTop: '48px', fontSize: '14px', color: isDarkMode ? '#475569' : '#cbd5e1' }}>© 2024 Gävle Live. Alla rättigheter reserverade.</p>
-      </footer>
     </div>
   );
 }

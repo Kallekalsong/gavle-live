@@ -1,32 +1,79 @@
-import EventsWidget from '../components/EventsWidget';
+import { Link } from 'react-router-dom';
+import { ArrowLeft, CalendarDays, MapPin, ExternalLink, BadgeCheck, Info } from 'lucide-react';
+import { LoadingState, ErrorState, EmptyState } from '@/components/ui/states';
+import { useEvents } from '@/lib/queries';
+import { upcomingFirst } from '@/lib/events';
+import { formatDate, formatDateShort } from '@/lib/format';
+import type { LocalEvent } from '@/types';
+
+function EventCard({ event }: { event: LocalEvent }) {
+  return (
+    <article className="card event-page-card fade-in">
+      <div className="event-page-top">
+        <span className="badge badge-info"><CalendarDays size={13} aria-hidden="true" /> {event.date ? formatDateShort(event.date) : 'Se källa'}</span>
+        <span className={`badge ${event.verification === 'verified' ? 'badge-success' : 'badge-muted'}`}>
+          <BadgeCheck size={12} aria-hidden="true" /> {event.verification === 'verified' ? 'Verifierad källa' : 'Manuellt kurerat'}
+        </span>
+      </div>
+      <h3 className="event-page-title">{event.title}</h3>
+      {event.dateText && <p className="event-page-time">{event.dateText}</p>}
+      {event.location && <p className="event-page-location"><MapPin size={15} aria-hidden="true" /> {event.location}</p>}
+      {event.excerpt && <p className="event-page-excerpt">{event.excerpt}</p>}
+      {event.publishedAt && <p className="event-page-published">Publicerad {formatDate(event.publishedAt, { day: 'numeric', month: 'short', year: 'numeric' })}</p>}
+      {event.link && (
+        <a className="btn btn-secondary btn-sm event-source-link" href={event.link} target="_blank" rel="noopener noreferrer">
+          Läs hos källan <ExternalLink size={14} aria-hidden="true" />
+        </a>
+      )}
+      <p className="source-note">Källa: {event.source}</p>
+    </article>
+  );
+}
 
 export default function EventsPage() {
-  const isDarkMode = !!window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const { data, isLoading, isError, error, refetch } = useEvents();
+  const events = data ? upcomingFirst(data.events) : [];
+  const curated = data?.curated ?? [];
 
   return (
-    <div className="events-page" style={{ background: isDarkMode ? '#1a1d20' : '#fafbfc', minHeight: '100vh' }}>
-      <nav aria-label="Navigering tillbaka">
-        <a href="/" onClick={(e) => { e.preventDefault(); window.location.href = '/'; }} style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '16px 24px', background: 'none', border: 'none', color: '#1e3a5f', fontWeight: '500', cursor: 'pointer' }}>
-          <span style={{ fontSize: '18px' }}>⬅️</span> Tillbaka
-        </a>
-      </nav>
+    <div className="page events-page">
+      <div className="container">
+        <nav aria-label="Brödsmula"><Link to="/" className="back-link"><ArrowLeft size={16} aria-hidden="true" /> Till startsidan</Link></nav>
 
-      <div style={{ maxWidth: 1400, margin: '0 auto', padding: '0 32px' }}>
-        <header style={{ textAlign: 'center', padding: '48px 0', borderBottom: `1px solid ${isDarkMode ? '#3f4751' : 'var(--color-gray-200)'}` }}>
-          <h1 style={{ fontSize: 'clamp(32px, 6vw, 48px)', fontWeight: 800, margin: 0, color: isDarkMode ? '#e2e8f0' : '#1e293b' }}>Kommande evenemang</h1>
-          <p style={{ color: isDarkMode ? '#94a3b8' : '#6c7a8b', fontSize: '20px', marginTop: '12px' }}>Följ med på allt som händer i Gävle</p>
+        <header className="page-header">
+          <h1>Kommande evenemang</h1>
+          <p>Verifierade event från Gävle kommuns officiella kalender. Datum, platser och källor anges när de är tillgängliga hos källan.</p>
         </header>
 
-        <EventsWidget events={[]} />
-
-        <footer style={{ padding: '48px 0', borderTop: `1px solid ${isDarkMode ? '#3f4751' : 'var(--color-gray-200)'}`, textAlign: 'center' }}>
-          <p style={{ color: isDarkMode ? '#94a3b8' : '#6c7a8b' }}>
-            Lämna feedback om händelser du vill se:{' '}
-            <a href="mailto:kontakt@gavlelive.se" style={{ color: '#60a5fa', textDecoration: 'none' }}>
-              kontakt@gavlelive.se
-            </a>
+        <div className="events-source-info">
+          <Info size={18} aria-hidden="true" />
+          <p>
+            Event hämtas automatiskt från <a href="https://www.gavle.se/evenemang/" target="_blank" rel="noopener noreferrer">Gävle kommuns evenemangskalender</a>. <strong>Verifierat</strong> = från officiell källefeed; <strong>Manuellt kurerat</strong> = tillagt av redaktionen. Kontrollera alltid detaljer hos källan. Kommunen har också en egen kalender på <a href="https://www.gavle.se/evenemang/" target="_blank" rel="noopener noreferrer">gavle.se/evenemang</a> och <a href="https://www.visitgavle.se" target="_blank" rel="noopener noreferrer">Visit Gävle</a>.
           </p>
-        </footer>
+        </div>
+
+        {isLoading && <LoadingState message="Hämtar event…" rows={3} />}
+        {isError && <ErrorState title="Event kunde inte hämtas" message={error instanceof Error ? error.message : 'Okänt fel'} onRetry={() => refetch()} />}
+
+        {!isLoading && !isError && (
+          <>
+            {events.length === 0 ? (
+              <EmptyState title="Inga kommande event hittades" message="Kalendern kan tillfälligt vara tom. Kolla kommunens egen kalender för aktuella event." action={<a className="btn btn-secondary btn-sm" href="https://www.gavle.se/evenemang/" target="_blank" rel="noopener noreferrer">Gävle kommun – Evenemang</a>} />
+            ) : (
+              <div className="grid grid-auto">
+                {events.map((e) => <EventCard key={e.id} event={e} />)}
+              </div>
+            )}
+
+            {curated.length > 0 && (
+              <section className="curated-section" aria-labelledby="curated-heading">
+                <h2 id="curated-heading" className="section-title">Manuellt kurerat</h2>
+                <p className="section-subtitle">Följande event är tillagda av redaktionen och är inte hämtade från en automatisk källefeed.</p>
+                <div className="grid grid-auto">{curated.map((e) => <EventCard key={e.id} event={e} />)}</div>
+              </section>
+            )}
+          </>
+        )}
       </div>
     </div>
   );

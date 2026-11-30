@@ -7,11 +7,16 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "data": "node scripts/fetch-data.mjs",
+    "prebuild": "node scripts/fetch-data.mjs",
+    "typecheck": "tsc -b",
+    "predev": "node scripts/fetch-data.mjs"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.108.4",
     "axios": "^1.21.1",
+    "fast-xml-parser": "^4.5.7",
     "framer-motion": "^14.14.0",
     "lucide-react": "^1.83.0",
     "react": "^19.3.1",

@@ -1,222 +1,68 @@
-# Gävle Live - Deployment Guide
+# Gävle Live – Deployment Guide (GitHub Pages)
 
-## Setup Instructions
+Gävle Live är en **statisk Vite + React + TypeScript**-site. Produktion byggs till `dist/` och publiceras på **GitHub Pages** med **GitHub Actions**.
 
-### Prerequisites
+## Förutsättningar
+- Node.js **18+** (CI använder 22), npm, Git, GitHub-konto.
+- GitHub CLI `gh` (valfritt men rekommenderat).
 
-- Node.js 18+ installed
-- npm or yarn package manager
-- Git client
-- GitHub account
+## Viktiga inställningar (klart i repo)
+1. **Base path** = `/gavle-live/` i `vite.config.ts` (matchar repo-namnet `gavle-live`). Override med env `VITE_BASE`. GitHub Pages publicerar projektsites på `https://<användare>.github.io/gavle-live/`.
+2. **Router basename** = `import.meta.env.BASE_URL`.
+3. **SPA-fallback**: `public/404.html` + restore-script → direktlänkar/refresh fungerar. `.nojekyll` + `/gavle-live/`-baserade assets.
+4. **Automatisk deploy**: `.github/workflows/deploy.yml`, `on: push: main` + `workflow_dispatch` + `schedule`, `actions/upload-pages-artifact@v3` + `actions/deploy-pages@v4`, `pages: write`, `id-token: write`.
+5. **Data**: `prebuild` kör `scripts/fetch-data.mjs` → hämtar riktig data → `dist/data/*.json`. Schemalagd omkörning uppdaterar realtidsdata.
 
-### Local Development
+## Steg-för-steg
 
+### 1. Skapa GitHub-repot (kostnadsfritt, publikt)
+Med `gh` (ditt GitHub-konto; verifiera `gh auth status`, använd ditt *riktiga* användarnamn — inte "Lucas" om det inte är ditt):
 ```bash
-cd gavle-live
-npm install
-npm run dev
+gh repo create <DITT-ANVÄNDARNAMN>/gavle-live --public --source=. --remote=origin --push
 ```
-
-Open http://localhost:5173 in your browser.
-
-### Build for Production
-
+Eller manuellt: github.com/new → namn `gavle-live` → **Public** → ingen README → skapa. Sedan:
 ```bash
-npm run build
-```
-
-The built files will be in the `dist/` directory.
-
-## GitHub Setup
-
-### Step 1: Create Repository on GitHub
-
-1. Go to https://github.com/new
-2. Name: `gavle-live`
-3. Description: "Modern local information website for Gävle, Sweden"
-4. Keep it Public
-5. Initialize with README (or create empty)
-6. Click "Create repository"
-
-### Step 2: Push Code to GitHub
-
-```bash
-git remote add origin https://github.com/Lucas/gavle-live.git
+git remote add origin https://github.com/<DITT-ANVÄNDARNAMN>/gavle-live.git   # (eller fixa: git remote set-url origin ...)
 git branch -M main
 git push -u origin main
 ```
+**Skapa inte över ett befintligt repo.** Kontrollera `gh repo view <namn>` först.
 
-If you get permission errors, use SSH or personal access tokens instead of passwords.
+### 2. Aktivera GitHub Pages
+Repo → **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+(Att välja root/`/` räcker INTE; workflowen laddar upp `dist/`.) Du behöver **inte** välja mapp manuellt.
 
-### Step 3: Enable GitHub Pages
+### 3. (Valfritt) Trafikverket API-nyckel
+Trafikdata kräver en **kostnadsfri** nyckel:
+1. Konto på https://data.trafikverket.se/
+2. Begär API-nyckel (`authenticationkey`).
+3. Repo → **Settings → Secrets and variables → Actions → New repository secret**: namn `TRAFIKVERKET_API_KEY`.
+4. Knuffa om en commit / kör workflow. Nyckeln används **server-sidan**, exponeras aldrig i webbläsaren.
 
-1. Go to your repository on GitHub
-2. Settings → Pages
-3. Branch: `main` (or master)
-4. Folder: `/ (root)`
-5. Click Save
-
-Your site will be available at: `https://github.com/Lucas/gavle-live/`
-
-Note: For full GitHub Pages with dist folder, add a deployment script.
-
-### Step 4: Automated Deployments with GitHub Actions (Optional)
-
-Create `.github/workflows/deploy.yml`:
-
-```yaml
-name: Deploy to GitHub Pages
-
-on:
-  push:
-    branches: [main]
-
-jobs:
-  build-and-deploy:
-    runs-on: ubuntu-latest
-    
-    steps:
-      - uses: actions/checkout@v3
-      
-      - name: Setup Node.js
-        uses: actions/setup-node@v3
-        with:
-          node-version: '18'
-      
-      - name: Install dependencies
-        run: npm ci
-        
-      - name: Build
-        run: npm run build
-        env:
-          CI: true
-      
-      - name: Deploy to GitHub Pages
-        uses: peaceiris/actions-gh-pages@v3
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./dist
-```
-
-## Project Structure
-
-```
-gavle-live/
-├── src/
-│   ├── components/     # Reusable UI components
-│   │   ├── Header.tsx  # Navigation header
-│   │   ├── Hero.tsx    # Welcome section
-│   │   ├── Dashboard.tsx  # Main dashboard
-│   │   └── widgets/    # Weather, Events, Traffic, News widgets
-│   ├── pages/          # Page components
-│   │   ├── Weather.tsx
-│   │   ├── Events.tsx
-│   │   ├── Traffic.tsx
-│   │   ├── News.tsx
-│   │   └── About.tsx
-│   ├── styles/         # CSS files
-│   └── App.tsx         # Main app component
-├── index.html          # HTML template
-├── package.json        # Dependencies
-└── vite.config.ts      # Vite configuration
-```
-
-## Features Implemented
-
-### Homepage (/)
-- Weather widget with current conditions and forecast placeholder
-- Event cards showing upcoming events
-- Traffic information status
-- Local news highlights
-- Useful links to official sources
-
-### Pages
-- `/weather` - Detailed weather from SMHI API
-- `/events` - Events list with categories
-- `/traffic` - Traffic updates and map placeholder
-- `/news` - News articles and RSS feeds
-- `/about` - About project and partnerships
-
-### Design System
-- Scandinavian color palette (blue, white, purple accents)
-- Light/dark theme support
-- Responsive layout for mobile/tablet/desktop
-- Smooth animations and transitions
-- Accessible with ARIA labels and keyboard navigation
-
-## APIs Used
-
-1. **SMHI Weather API**
-   - URL: `https://api.smhi.se/weather/current/stockholm-gavle-2`
-   - Usage: Free public weather data
-   - No API key required for current conditions
-
-2. **External Links (No API calls)**
-   - Trafikverket for traffic info
-   - X-Trafik for journey planning
-   - Local news RSS feeds
-
-## Accessibility
-
-- Semantic HTML with ARIA labels
-- Keyboard navigation support
-- Screen reader friendly
-- Color contrast compliance (WCAG AA)
-- Focus indicators for all interactive elements
-
-## Performance Optimizations
-
-- Code splitting with React Router
-- Lazy loading of images
-- CSS containment for subcomponents
-- Efficient state management
-- No heavy libraries - minimal bundle size
-
-## Browser Support
-
-- Chrome 80+
-- Firefox 75+
-- Safari 13+
-- Edge 80+
-
-## Troubleshooting
-
-### Build Errors
-
-If you see TypeScript errors during build:
-1. Run `npm install` again to ensure dependencies are fresh
-2. Clear cache: `rm -rf node_modules && npm install`
-3. Try rebuilding: `npm run build`
-
-### Vite not starting
-
+### 4. Bygg & verifiera lokalt
 ```bash
-# Kill any running processes on port 5173
-lsof -ti:5173 | xargs kill -9
-
-# Then start dev server again
-npm run dev
+npm ci
+npm run typecheck     # tsc -b
+npm run lint          # oxlint
+npm run build         # tsc -b && vite build (+ data)
+npm run preview       # http://localhost:4173/gavle-live/
 ```
+Kontrollera att `dist/index.html`, `dist/assets/*`, `dist/data/*.json`, `dist/404.html`, `dist/.nojekyll` finns och att asset-URL:er börjar med `/gavle-live/`.
 
-## Contributing
+### 5. Publicerad URL
+```
+https://<DITT-ANVÄNDARNAMN>.github.io/gavle-live/
+```
+Varje push till `main` (+ schema/`workflow_dispatch`) bygger & deployar automatiskt. Följ i repo → **Actions**. Kontrollera inga konsolfel + routing `/gavle-live/weather`, `/gavle-live/news`, etc. + refresh på djuplänk.
 
-1. Fork the repository
-2. Create a feature branch: `git checkout -b feature/YourFeature`
-3. Commit your changes: `git commit -m 'Add new feature'`
-4. Push to the branch: `git push origin feature/YourFeature`
-5. Submit a pull request
+## Felsökning
+- **404 på assets**: base matchar inte repots namn. Säkerställ `base: '/gavle-live/'`.
+- **Djuplänk 404**: `public/404.html` + restore + Source=GitHub Actions.
+- **Tomma nyheter/event**: källa otillgänglig → appen visar status; kör `npm run data`. Kontrollera workflow-loggar. Inget påhittat visas.
+- **Trafik saknas**: saknar `TRAFIKVERKET_API_KEY`-secret (se ovan).
+- **Byggfel TS**: `npm run typecheck`; vi gömmer inte fel (strict).
 
-## License
+## Säkerhet
+Inga tokens/hemligheter i kod. Endast GitHub Secrets + `secrets.GITHUB_TOKEN` i workflow. Rotera nycklar vid läckage. `gh auth` använder keyring; logga aldrig ut token.
 
-MIT License - See LICENSE file for details
-
-## Credits
-
-- Icons by Lucide React
-- Weather data from SMHI (Meteorologiska institutet)
-- Design inspired by Scandinavian minimalism
-
----
-
-**Repository**: GitHub @ Lucas/gavle-live  
-**Built with**: React + Vite + TypeScript
+**Ingen betald tjänst krävs.**

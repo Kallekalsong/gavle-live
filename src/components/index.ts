@@ -1,8 +1,10 @@
-export * from './Header';
-export * from './Footer';
-export * from './Hero';
-export * from './Dashboard';
-export * from './WeatherWidget';
-export * from './EventsWidget';
-export * from './TrafficWidget';
-export * from './NewsWidget';
+export { default as Header } from './Header';
+export { default as Footer } from './Footer';
+export { default as Hero } from './Hero';
+export { default as Dashboard } from './Dashboard';
+export { default as WeatherWidget } from './WeatherWidget';
+export { default as EventsWidget } from './EventsWidget';
+export { default as TrafficWidget } from './TrafficWidget';
+export { default as NewsWidget } from './NewsWidget';
+export { WeatherIcon } from './WeatherIcon';
+export { SearchBox } from './SearchBox';

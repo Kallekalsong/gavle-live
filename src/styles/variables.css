@@ -1,98 +1,138 @@
-/* Gävle Live Design System - Variables */
+/* Gävle Live Design System — Scandinavian blue/white with subtle purple accents */
 
 :root {
-  /* Color Palette - Scandinavian Blue & White Theme */
+  /* Brand */
   --color-primary: #1e3a5f;
   --color-primary-dark: #0f2440;
+  --color-primary-light: #2f5c8f;
   --color-secondary: #5d76b8;
   --color-accent: #9c8cd6;
   --color-accent-light: #d4cff0;
-  
-  /* Neutral colors */
+  --color-accent-strong: #7c6bd0;
+
+  /* Neutrals */
   --color-white: #ffffff;
   --color-black: #0a0a0f;
   --color-gray-50: #fafbfc;
   --color-gray-100: #f0f2f5;
-  --color-gray-200: #e8eaed;
-  --color-gray-300: #dfe4e8;
-  --color-gray-400: #bdc3c9;
-  --color-gray-500: #8f9bb3;
+  --color-gray-200: #e6e9ee;
+  --color-gray-300: #d3d9e0;
+  --color-gray-400: #aab4c0;
+  --color-gray-500: #8a94a3;
   --color-gray-600: #6c7a8b;
   --color-gray-700: #546271;
   --color-gray-800: #3d4852;
-  --color-gray-900: #2c3339;
+  --color-gray-900: #1f2933;
 
-  /* Semantic colors */
-  --color-success: #27ae60;
-  --color-warning: #f39c12;
+  /* Semantic */
+  --color-success: #1f9d6b;
+  --color-warning: #d98814;
   --color-error: #c0392b;
   --color-info: #3498db;
-  
-  /* Weather colors */
-  --weather-sunny: #f1c40f;
-  --weather-cloudy: #95a5a6;
-  --weather-rain: #3498db;
-  --weather-snow: #ecf0f1;
-  --weather-wind: #2ecc71;
+
+  /* Surfaces */
+  --bg: #ffffff;
+  --bg-elevated: #ffffff;
+  --bg-subtle: #f4f6f9;
+  --bg-inverse: #0f172a;
+  --surface: #ffffff;
+  --surface-hover: #f4f6f9;
+  --border: #e4e8ee;
+  --border-strong: #cbd3dd;
+
+  /* Text */
+  --text-primary: #0f172a;
+  --text-secondary: #4a5568;
+  --text-muted: #8a94a3;
+  --text-inverse: #ffffff;
+  --text-link: var(--color-primary);
+
+  /* Header/footer */
+  --header-bg: rgba(255, 255, 255, 0.85);
+  --footer-bg: #0f172a;
 
   /* Typography */
-  --font-primary: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-primary: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --font-display: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  
-  --text-primary: #0a0a0f;
-  --text-secondary: #546271;
-  --text-muted: #8f9bb3;
-  --text-inverse: #ffffff;
 
-  /* Spacing */
-  --space-xs: 0.25rem;   /* 4px */
-  --space-sm: 0.5rem;     /* 8px */
-  --space-md: 1rem;       /* 16px */
-  --space-lg: 1.5rem;     /* 24px */
-  --space-xl: 2rem;       /* 32px */
-  --space-2xl: 3rem;      /* 48px */
-  --space-3xl: 4rem;      /* 64px */
+  /* Spacing scale */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
 
-  /* Border radius */
-  --radius-sm: 0.375rem;   /* 6px */
-  --radius-md: 0.5rem;     /* 8px */
-  --radius-lg: 0.75rem;    /* 12px */
-  --radius-xl: 1rem;       /* 16px */
-  --radius-2xl: 1.5rem;    /* 24px */
+  /* Radius */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.5rem;
   --radius-full: 9999px;
 
   /* Shadows */
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
-  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
-  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
-  --shadow-inner: inset 0 2px 4px rgba(0, 0, 0, 0.05);
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+  --shadow-lg: 0 10px 30px rgba(15, 23, 42, 0.10);
+  --shadow-xl: 0 20px 50px rgba(15, 23, 42, 0.14);
 
-  /* Transitions */
+  /* Motion */
   --transition-fast: 150ms ease;
-  --transition-base: 250ms ease;
-  --transition-slow: 350ms ease-out;
+  --transition-base: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-slow: 400ms ease;
 
-  /* Z-index */
-  --z-dropdown: 100;
-  --z-sticky: 200;
-  --z-modal: 300;
-  --z-popover: 400;
+  /* Layout */
+  --container: 1200px;
+  --header-height: 72px;
+
+  color-scheme: light;
 }
 
-/* Dark theme support */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-gray-50: #0a0a0f;
-    --color-gray-100: #121417;
-    --color-gray-200: #1e2226;
-    --color-gray-300: #2c3339;
-    --color-gray-400: #4a535b;
-    --color-gray-500: #6c7a8b;
-    --color-gray-600: #8f9bb3;
-    
-    --text-primary: #fafbfc;
-    --text-secondary: #bdc3c9;
-    --text-muted: #8f9bb3;
-  }
+/* ---------------- Dark theme ---------------- */
+[data-theme='dark'] {
+  --color-primary: #6aa9e9;
+  --color-primary-dark: #4a8fd6;
+  --color-primary-light: #8ec0f0;
+  --color-secondary: #93a6e6;
+  --color-accent: #b9a8ee;
+  --color-accent-light: #2c2744;
+  --color-accent-strong: #c9baf5;
+
+  --color-gray-50: #0a0a0f;
+  --color-gray-100: #121417;
+  --color-gray-200: #1e2226;
+  --color-gray-300: #2c3339;
+  --color-gray-400: #4a535b;
+  --color-gray-500: #6c7a8b;
+  --color-gray-600: #8f9bb3;
+
+  --bg: #0b0f17;
+  --bg-elevated: #131a24;
+  --bg-subtle: #0f151e;
+  --bg-inverse: #0a0a0f;
+  --surface: #131a24;
+  --surface-hover: #1a2330;
+  --border: #24303f;
+  --border-strong: #33425a;
+
+  --text-primary: #eef2f7;
+  --text-secondary: #b6c2d2;
+  --text-muted: #8a94a3;
+  --text-inverse: #0a0a0f;
+  --text-link: #8ec0f0;
+
+  --header-bg: rgba(11, 15, 23, 0.85);
+  --footer-bg: #070a10;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.5);
+  --shadow-xl: 0 20px 50px rgba(0, 0, 0, 0.6);
+
+  color-scheme: dark;
 }

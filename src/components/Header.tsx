@@ -1,35 +1,89 @@
+import { useEffect, useState } from 'react';
+import { NavLink, Link } from 'react-router-dom';
+import { Menu, X, Moon, Sun } from 'lucide-react';
+import { useTheme } from '@/theme/useTheme';
+import { SearchBox } from './SearchBox';
+
+const NAV = [
+  { to: '/', label: 'Hem', end: true },
+  { to: '/weather', label: 'Väder' },
+  { to: '/events', label: 'Event' },
+  { to: '/traffic', label: 'Trafik' },
+  { to: '/news', label: 'Nyheter' },
+  { to: '/about', label: 'Om oss' },
+];
+
 export default function Header() {
-  const isDarkMode = !!window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const { theme, toggleTheme } = useTheme();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const closeMenu = () => setMenuOpen(false);
+
+  // lock body scroll when mobile menu open
+  useEffect(() => {
+    document.body.style.overflow = menuOpen ? 'hidden' : '';
+    return () => { document.body.style.overflow = ''; };
+  }, [menuOpen]);
 
   return (
-    <header style={{
-      position: 'sticky',
-      top: 0,
-      zIndex: 200,
-      background: isDarkMode ? '#1a1d20' : 'var(--color-white)',
-      borderBottom: isDarkMode ? '1px solid #3f4751' : '1px solid var(--color-gray-200)',
-      boxShadow: '0 1px 4px rgba(0,0,0,0.1)'
-    }}>
-      <div style={{ maxWidth: '1400px', margin: '0 auto', padding: '16px 32px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <a href="/" style={{ color: isDarkMode ? '#e2e8f0' : '#1e3a5f', textDecoration: 'none' }}>
-          <span style={{ background: 'linear-gradient(135deg, #1e3a5f 0%, #9c8cd6 100%)', color: '#fff', padding: '8px 16px', borderRadius: '24px', fontWeight: 700 }}>GL</span>
-        </a>
+    <header className="site-header">
+      <a href="#main" className="skip-link" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus(); }}>
+        Hoppa till innehåll
+      </a>
+      <div className="container header-inner">
+        <Link to="/" className="brand" aria-label="Gävle Live – startsida">
+          <span className="brand-mark" aria-hidden="true">GL</span>
+          <span className="brand-name">Gävle Live</span>
+        </Link>
 
-        <nav style={{ display: 'flex', gap: '24px', marginBottom: 0 }}>
-          <a href="/" onClick={(e) => { e.preventDefault(); window.location.href = '/'; }} style={{ color: isDarkMode ? '#e2e8f0' : '#6c7a8b', fontWeight: 500, fontSize: '18px', textDecoration: 'none' }}>Hem</a>
-          <a href="/weather" style={{ color: isDarkMode ? '#94a3b8' : '#6c7a8b', fontWeight: 500, fontSize: '18px', textDecoration: 'none' }}>Väder</a>
-          <a href="/events" style={{ color: isDarkMode ? '#94a3b8' : '#6c7a8b', fontWeight: 500, fontSize: '18px', textDecoration: 'none' }}>Event</a>
-          <a href="/traffic" style={{ color: isDarkMode ? '#94a3b8' : '#6c7a8b', fontWeight: 500, fontSize: '18px', textDecoration: 'none' }}>Trafik</a>
-          <a href="/news" style={{ color: isDarkMode ? '#94a3b8' : '#6c7a8b', fontWeight: 500, fontSize: '18px', textDecoration: 'none' }}>Nyheter</a>
-          <a href="/about" style={{ color: isDarkMode ? '#94a3b8' : '#6c7a8b', fontWeight: 500, fontSize: '18px', textDecoration: 'none' }}>Om oss</a>
+        <nav className="main-nav" aria-label="Huvudnavigering">
+          {NAV.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.end}
+              className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
+            >
+              {item.label}
+            </NavLink>
+          ))}
         </nav>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '24px' }}>
-          <button aria-label="Sök"><span style={{ fontSize: '20px' }}>🔍</span></button>
-          <button onClick={() => document.body.classList.toggle('dark')} aria-label={`Tema`}><span style={{ fontSize: '20px' }}>{isDarkMode ? '☀️' : '🌙'}</span></button>
-          <button aria-label="Meny"><span style={{ fontSize: '24px' }}>☰</span></button>
+        <div className="header-actions">
+          <div className="header-search"><SearchBox compact placeholder="Sök…" /></div>
+          <button
+            type="button"
+            className="icon-btn"
+            onClick={toggleTheme}
+            aria-label={theme === 'dark' ? 'Byt till ljust läge' : 'Byt till mörkt läge'}
+            title={theme === 'dark' ? 'Ljust läge' : 'Mörkt läge'}
+          >
+            {theme === 'dark' ? <Sun size={20} aria-hidden="true" /> : <Moon size={20} aria-hidden="true" />}
+          </button>
+          <button
+            type="button"
+            className="icon-btn menu-toggle"
+            onClick={() => setMenuOpen((v) => !v)}
+            aria-label={menuOpen ? 'Stäng meny' : 'Öppna meny'}
+            aria-expanded={menuOpen}
+            aria-controls="mobile-nav"
+          >
+            {menuOpen ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
+          </button>
         </div>
       </div>
+
+      {menuOpen && (
+        <nav className="mobile-nav" id="mobile-nav" aria-label="Mobilnavigering">
+          <div className="container">
+            {NAV.map((item) => (
+              <NavLink key={item.to} to={item.to} end={item.end} className={({ isActive }) => `mobile-link ${isActive ? 'active' : ''}`} onClick={closeMenu}>
+                {item.label}
+              </NavLink>
+            ))}
+            <div className="mobile-search"><SearchBox placeholder="Sök i Gävle Live…" /></div>
+          </div>
+        </nav>
+      )}
     </header>
   );
 }
