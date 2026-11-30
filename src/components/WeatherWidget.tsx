@@ -38,7 +38,7 @@ export default function WeatherWidget({ bundle, loading, error, onRetry }: Weath
 
       <ul className="weather-stats">
         <li><Wind size={18} aria-hidden="true" /> <span>Vind {formatNumber(now.windSpeed, 1)} m/s{now.windDirection != null ? ` ${windDirectionLabel(now.windDirection)}` : ''}</span></li>
-        <li><Droplets size={18} aria-hidden="true" /> <span>Nederbörd {formatNumber(now.precipitation ?? 0, 1)} mm{now.precipitationProbability != null ? ` · ${formatNumber(now.precipitationProbability)}%` : ''}</span></li>
+        <li><Droplets size={18} aria-hidden="true" /> <span>Nederbörd {now.precipitation != null ? formatNumber(now.precipitation, 1) + ' mm' : '–'}{now.precipitationProbability != null ? ` · ${formatNumber(now.precipitationProbability)}%` : ''}</span></li>
         <li><span className="stat-emoji" aria-hidden="true">💧</span> <span>Fuktighet {now.humidity != null ? formatNumber(now.humidity) + '%' : '–'}</span></li>
       </ul>
 
